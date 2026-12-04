@@ -4,6 +4,9 @@
 
 Built for **Atlassian Codegeist 2026** (`Apps for Software Teams` + `Best Agents — Rovo/Assignable Agents` + `Best App with Atlassian MCP`).
 
+- **Demo Video (1:52 HD):** https://youtu.be/XyPnaJ4seNA
+- **Forge Production App:** `ShipGuard Context v2.2.0` (`Runs on Atlassian` eligible — zero external egress)
+
 ---
 
 ## Screenshots
