@@ -4,6 +4,7 @@ modules:
       resource: panel-ui
       resolver:
         function: ui-resolver
+      viewportSize: medium
       title: ShipGuard Context
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   jira:projectPage:
