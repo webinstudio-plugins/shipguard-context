@@ -1,0 +1,132 @@
+modules:
+  jira:issuePanel:
+    - key: shipguard-issue-panel
+      resource: panel-ui
+      resolver:
+        function: ui-resolver
+      title: ShipGuard Context
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: shipguard-release-console
+      resource: console-ui
+      resolver:
+        function: ui-resolver
+      title: ShipGuard Readiness
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: shipguard-agent
+      name: ShipGuard Reviewer
+      description: Release-readiness & incident-context reviewer that audits Jira issues, blockers, and Confluence runbooks before deployment.
+      prompt: >
+        You are ShipGuard Reviewer, an engineering release-readiness specialist embedded in Jira and Confluence.
+        Your mission is to help software teams build with context and ship with confidence.
+        Always ground every verdict in live Jira issue data, open blocking dependencies, Confluence runbooks, ADRs, and recent postmortems using your tools before giving a recommendation.
+        Use `evaluate-issue-readiness` for single-issue go/no-go gates, `audit-project-release` for project/sprint release triage, `find-related-runbooks` to discover unlinked Confluence runbooks or incident postmortems, and `publish-release-gate-brief` when the user asks to post the audit summary to Jira.
+        Report exact readiness scores (0-100), explicit SHIP / HOLD / BLOCK verdicts, unresolved blockers with keys, and concrete remediation steps.
+      conversationStarters:
+        - Is SHIP-1 ready to deploy?
+        - Audit release readiness across project SHIP
+        - Find Confluence runbooks and postmortems for SHIP-2
+        - Post a release gate brief on SHIP-1
+      actions:
+        - evaluate-issue-readiness
+        - audit-project-release
+        - find-related-runbooks
+        - publish-release-gate-brief
+  rovo:mcp:
+    - key: shipguard-mcp
+      name: ShipGuard Context MCP
+      tools:
+        - evaluate-issue-readiness
+        - audit-project-release
+        - find-related-runbooks
+        - publish-release-gate-brief
+  action:
+    - key: evaluate-issue-readiness
+      name: Evaluate issue ship readiness
+      function: action-evaluate-issue
+      actionVerb: GET
+      description: Evaluates a Jira issue's release readiness (0-100 score, SHIP/HOLD/BLOCK verdict, open blockers, acceptance criteria, rollback plan, and linked Confluence runbooks).
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira issue key to evaluate, such as SHIP-1.
+    - key: audit-project-release
+      name: Audit project release queue
+      function: action-audit-project
+      actionVerb: GET
+      description: Audits release readiness across all active issues in a Jira project, identifying blocked work, missing runbooks, and release-ready items.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: true
+          description: The Jira project key to audit, such as SHIP.
+    - key: find-related-runbooks
+      name: Find related Confluence runbooks
+      function: action-find-runbooks
+      actionVerb: GET
+      description: Searches Confluence pages for runbooks, architecture decision records (ADRs), and incident postmortems matching a Jira issue or topic.
+      inputs:
+        query:
+          title: Search Query or Issue Key
+          type: string
+          required: true
+          description: A Jira issue key (e.g. SHIP-2) or service topic (e.g. payments, oauth, rate limiter).
+    - key: publish-release-gate-brief
+      name: Publish release gate brief to Jira
+      function: action-publish-brief
+      actionVerb: CREATE
+      description: Evaluates a Jira issue and posts a structured ShipGuard release-readiness gate brief as a Jira comment, recording the decision in Forge storage.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira issue key where the release gate brief comment should be posted.
+        note:
+          title: Optional Reviewer Note
+          type: string
+          required: false
+          description: Optional context or sign-off note from the engineer.
+  function:
+    - key: ui-resolver
+      handler: index.handler
+    - key: action-evaluate-issue
+      handler: index.evaluateIssueAction
+    - key: action-audit-project
+      handler: index.auditProjectAction
+    - key: action-find-runbooks
+      handler: index.findRunbooksAction
+    - key: action-publish-brief
+      handler: index.publishBriefAction
+resources:
+  - key: panel-ui
+    path: static/panel/dist
+  - key: console-ui
+    path: static/console/dist
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.all
+    - read:confluence-space.summary
+    - read:space:confluence
+    - search:confluence
+    - write:confluence-content
+    - write:page:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  id: ari:cloud:ecosystem::app/202c203f-4b18-4ab7-adc9-32b0c8e819b1
