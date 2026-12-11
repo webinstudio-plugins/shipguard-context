@@ -1,5 +1,14 @@
-import api, { route } from '@forge/api';
-import { kvs } from '@forge/kvs';
+import * as ForgeApiPkg from '@forge/api';
+import * as ForgeKvsPkg from '@forge/kvs';
+
+const api =
+  ForgeApiPkg?.default?.asApp
+    ? ForgeApiPkg.default
+    : ForgeApiPkg?.default?.default?.asApp
+      ? ForgeApiPkg.default.default
+      : ForgeApiPkg;
+const route = ForgeApiPkg?.route || ForgeApiPkg?.default?.route;
+const kvs = ForgeKvsPkg?.kvs || ForgeKvsPkg?.default?.kvs || ForgeKvsPkg?.default;
 import {
   evaluateIssueReadiness,
   evaluateProjectReadiness,

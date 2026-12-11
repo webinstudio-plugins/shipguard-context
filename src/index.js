@@ -1,4 +1,4 @@
-import Resolver from '@forge/resolver';
+import * as ResolverPkg from '@forge/resolver';
 import {
   runLiveIssueAudit,
   runLiveProjectAudit,
@@ -9,7 +9,13 @@ import {
   getAuditRecord,
 } from './atlassian.js';
 
-const resolver = new Resolver();
+const ResolverCtor =
+  typeof ResolverPkg?.default === 'function'
+    ? ResolverPkg.default
+    : typeof ResolverPkg?.default?.default === 'function'
+      ? ResolverPkg.default.default
+      : ResolverPkg;
+const resolver = new ResolverCtor();
 
 resolver.define('getIssueAudit', async ({ payload, context }) => {
   const issueKey = payload?.issueKey || context?.extension?.issue?.key;
